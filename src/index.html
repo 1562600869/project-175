@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Tab 切换组件 - 无障碍示例</title>
+  <link rel="stylesheet" href="tab.css">
+</head>
+<body>
+  <main>
+    <h1>无障碍 Tab 切换组件示例</h1>
+
+    <div class="tabs-wrapper">
+      <!-- tablist: 包含所有 tab 按钮的容器 -->
+      <div role="tablist" aria-label="功能介绍">
+        <button role="tab"
+                id="tab-1"
+                aria-selected="true"
+                aria-controls="panel-1"
+                tabindex="0">
+          概述
+        </button>
+        <button role="tab"
+                id="tab-2"
+                aria-selected="false"
+                aria-controls="panel-2"
+                tabindex="-1">
+          特性
+        </button>
+        <button role="tab"
+                id="tab-3"
+                aria-selected="false"
+                aria-controls="panel-3"
+                tabindex="-1">
+          用法
+        </button>
+      </div>
+
+      <!-- 面板 1 -->
+      <div role="tabpanel"
+           id="panel-1"
+           aria-labelledby="tab-1"
+           tabindex="0">
+        <h2>概述</h2>
+        <p>Tab 切换组件是一种常见的交互模式，允许用户在同一页面中切换不同的内容区域。通过正确的 ARIA 属性和键盘导航支持，可以让所有用户都能顺畅地使用此组件。</p>
+      </div>
+
+      <!-- 面板 2 -->
+      <div role="tabpanel"
+           id="panel-2"
+           aria-labelledby="tab-2"
+           tabindex="0"
+           hidden>
+        <h2>特性</h2>
+        <ul>
+          <li>完整的 ARIA 角色与属性支持</li>
+          <li>方向键键盘导航</li>
+          <li>屏幕阅读器友好的焦点管理</li>
+          <li>符合 WAI-ARIA Authoring Practices 规范</li>
+        </ul>
+      </div>
+
+      <!-- 面板 3 -->
+      <div role="tabpanel"
+           id="panel-3"
+           aria-labelledby="tab-3"
+           tabindex="0"
+           hidden>
+        <h2>用法</h2>
+        <p>使用 <kbd>Tab</kbd> 键进入 Tab 列表，然后用 <kbd>←</kbd> <kbd>→</kbd> 方向键在选项卡之间切换，按 <kbd>Enter</kbd> 或 <kbd>Space</kbd> 激活选中的选项卡。</p>
+      </div>
+    </div>
+  </main>
+
+  <script src="tab.js"></script>
+</body>
+</html>
