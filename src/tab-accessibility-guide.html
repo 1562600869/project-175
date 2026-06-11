@@ -1,0 +1,865 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Tab 切换组件无障碍（Accessibility）文档</title>
+  <style>
+    /* ========== 基础样式 ========== */
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
+        "Helvetica Neue", Arial, "Noto Sans SC", sans-serif;
+      line-height: 1.7;
+      color: #1a1a2e;
+      background: #f8f9fc;
+      padding: 2rem;
+      max-width: 960px;
+      margin: 0 auto;
+    }
+
+    h1 {
+      font-size: 1.8rem;
+      border-bottom: 3px solid #4361ee;
+      padding-bottom: 0.5rem;
+      margin-bottom: 1.5rem;
+      color: #1a1a2e;
+    }
+
+    h2 {
+      font-size: 1.4rem;
+      margin: 2rem 0 1rem;
+      color: #3a0ca3;
+      border-left: 4px solid #4361ee;
+      padding-left: 0.75rem;
+    }
+
+    h3 {
+      font-size: 1.15rem;
+      margin: 1.5rem 0 0.75rem;
+      color: #4361ee;
+    }
+
+    p {
+      margin-bottom: 1rem;
+    }
+
+    /* ========== 文档表格 ========== */
+    .attr-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 1rem 0 1.5rem;
+      font-size: 0.95rem;
+    }
+
+    .attr-table th,
+    .attr-table td {
+      border: 1px solid #d0d5e3;
+      padding: 0.6rem 0.85rem;
+      text-align: left;
+      vertical-align: top;
+    }
+
+    .attr-table th {
+      background: #eef0f8;
+      font-weight: 600;
+      color: #3a0ca3;
+      white-space: nowrap;
+    }
+
+    .attr-table td code {
+      background: #f0e6ff;
+      padding: 0.1rem 0.35rem;
+      border-radius: 3px;
+      font-size: 0.88rem;
+      color: #5b21b6;
+    }
+
+    /* ========== 代码块 ========== */
+    pre {
+      background: #1e1e2e;
+      color: #cdd6f4;
+      padding: 1.2rem;
+      border-radius: 8px;
+      overflow-x: auto;
+      margin: 1rem 0 1.5rem;
+      font-size: 0.88rem;
+      line-height: 1.6;
+    }
+
+    pre .tag { color: #f38ba8; }
+    pre .attr-name { color: #a6e3a1; }
+    pre .attr-value { color: #f9e2af; }
+    pre .comment { color: #6c7086; font-style: italic; }
+
+    /* ========== 键盘按键标识 ========== */
+    kbd {
+      display: inline-block;
+      background: #fff;
+      border: 1px solid #c0c5d0;
+      border-radius: 4px;
+      padding: 0.1rem 0.45rem;
+      font-size: 0.85rem;
+      font-family: inherit;
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.1);
+      min-width: 1.6em;
+      text-align: center;
+      color: #333;
+    }
+
+    /* ========== 键盘导航表格 ========== */
+    .kbd-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 1rem 0 1.5rem;
+    }
+
+    .kbd-table th,
+    .kbd-table td {
+      border: 1px solid #d0d5e3;
+      padding: 0.6rem 0.85rem;
+      text-align: left;
+    }
+
+    .kbd-table th {
+      background: #eef0f8;
+      font-weight: 600;
+      color: #3a0ca3;
+      width: 180px;
+    }
+
+    /* ========== 提示框 ========== */
+    .note {
+      background: #e8f4fd;
+      border-left: 4px solid #4361ee;
+      padding: 0.85rem 1rem;
+      margin: 1rem 0;
+      border-radius: 0 6px 6px 0;
+      font-size: 0.93rem;
+    }
+
+    .note strong {
+      color: #3a0ca3;
+    }
+
+    .warning {
+      background: #fff8e6;
+      border-left: 4px solid #f59e0b;
+      padding: 0.85rem 1rem;
+      margin: 1rem 0;
+      border-radius: 0 6px 6px 0;
+      font-size: 0.93rem;
+    }
+
+    .warning strong {
+      color: #b45309;
+    }
+
+    /* ========== 分隔线 ========== */
+    hr {
+      border: none;
+      border-top: 1px solid #d0d5e3;
+      margin: 2.5rem 0;
+    }
+
+    /* ========== 示例区域 ========== */
+    .demo-section {
+      background: #fff;
+      border: 2px solid #4361ee;
+      border-radius: 10px;
+      padding: 1.5rem;
+      margin: 1.5rem 0;
+    }
+
+    .demo-section h3 {
+      margin-top: 0;
+    }
+
+    /* ========== Tab 组件样式 ========== */
+    .tabs-container {
+      margin: 1rem 0;
+    }
+
+    .tab-list {
+      display: flex;
+      list-style: none;
+      border-bottom: 2px solid #e0e4ef;
+      gap: 2px;
+    }
+
+    .tab-list [role="tab"] {
+      background: #f0f2f8;
+      border: 1px solid #d0d5e3;
+      border-bottom: none;
+      border-radius: 8px 8px 0 0;
+      padding: 0.6rem 1.2rem;
+      font-size: 0.95rem;
+      cursor: pointer;
+      color: #555;
+      transition: background 0.2s, color 0.2s;
+      position: relative;
+      top: 2px;
+    }
+
+    .tab-list [role="tab"]:hover {
+      background: #e0e4ff;
+      color: #3a0ca3;
+    }
+
+    .tab-list [role="tab"][aria-selected="true"] {
+      background: #fff;
+      color: #4361ee;
+      font-weight: 600;
+      border-color: #4361ee;
+      border-bottom: 2px solid #fff;
+    }
+
+    .tab-list [role="tab"]:focus {
+      outline: 2px solid #4361ee;
+      outline-offset: -2px;
+      z-index: 1;
+    }
+
+    .tab-panel {
+      background: #fff;
+      border: 1px solid #d0d5e3;
+      border-top: none;
+      padding: 1.2rem;
+      border-radius: 0 0 8px 8px;
+      min-height: 80px;
+    }
+
+    .tab-panel[hidden] {
+      display: none;
+    }
+
+    /* ========== 焦点指示器演示 ========== */
+    .focus-demo {
+      display: inline-flex;
+      gap: 0.5rem;
+      margin: 0.5rem 0;
+    }
+
+    .focus-demo span {
+      background: #f0f2f8;
+      border: 1px solid #d0d5e3;
+      border-radius: 6px 6px 0 0;
+      padding: 0.4rem 1rem;
+      font-size: 0.9rem;
+    }
+
+    .focus-demo .focused {
+      outline: 2px solid #4361ee;
+      outline-offset: -2px;
+      background: #fff;
+      font-weight: 600;
+      color: #4361ee;
+      border-color: #4361ee;
+    }
+
+    /* ========== 列表 ========== */
+    ul, ol {
+      margin: 0.5rem 0 1rem 1.5rem;
+    }
+
+    li {
+      margin-bottom: 0.4rem;
+    }
+  </style>
+</head>
+<body>
+
+  <h1>Tab 切换组件 — 无障碍（A11Y）文档</h1>
+
+  <p>
+    本文档说明如何使用 WAI-ARIA 属性构建一个对屏幕阅读器和键盘用户友好的 Tab 切换组件。
+    文档涵盖核心 ARIA 角色与属性的正确用法，以及完整的键盘导航行为规范。
+  </p>
+
+  <!-- ====================================================== -->
+  <h2>1. ARIA 角色（Roles）</h2>
+
+  <p>一个符合无障碍标准的 Tab 组件需要三个关键角色：</p>
+
+  <table class="attr-table">
+    <thead>
+      <tr>
+        <th>角色</th>
+        <th>应用元素</th>
+        <th>说明</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><code>role="tablist"</code></td>
+        <td>包裹所有标签按钮的容器</td>
+        <td>告知辅助技术这是一组选项卡导航。容器本身不可聚焦，其子元素（tab）才是可交互的。</td>
+      </tr>
+      <tr>
+        <td><code>role="tab"</code></td>
+        <td>每个标签按钮</td>
+        <td>标识该元素为选项卡标签。必须是 <code>tablist</code> 的直接子元素（或通过 <code>aria-owns</code> 关联）。</td>
+      </tr>
+      <tr>
+        <td><code>role="tabpanel"</code></td>
+        <td>每个标签对应的内容面板</td>
+        <td>标识该元素为选项卡面板，包含与某个 tab 关联的内容。</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <div class="note">
+    <strong>提示：</strong>如果 Tab 组件使用 <code>&lt;button&gt;</code> 作为标签，则 <code>role="tab"</code> 会覆盖按钮的原生角色。
+    屏幕阅读器会播报"选项卡"而非"按钮"。
+  </div>
+
+  <!-- ====================================================== -->
+  <h2>2. 核心 ARIA 属性</h2>
+
+  <h3>2.1 <code>aria-selected</code></h3>
+
+  <table class="attr-table">
+    <thead>
+      <tr>
+        <th>属性</th>
+        <th>应用于</th>
+        <th>取值</th>
+        <th>说明</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><code>aria-selected</code></td>
+        <td><code>role="tab"</code> 的元素</td>
+        <td><code>"true"</code> / <code>"false"</code></td>
+        <td>
+          标记当前激活的选项卡。<strong>有且仅有一个</strong> tab 的 <code>aria-selected</code> 为 <code>"true"</code>，
+          其余必须显式设为 <code>"false"</code>。
+        </td>
+      </tr>
+    </tbody>
+  </table>
+
+  <div class="warning">
+    <strong>常见错误：</strong>不要省略非激活标签的 <code>aria-selected="false"</code>。
+    省略时，屏幕阅读器无法明确判断该 tab 是否被选中。
+  </div>
+
+  <h3>2.2 <code>aria-controls</code></h3>
+
+  <table class="attr-table">
+    <thead>
+      <tr>
+        <th>属性</th>
+        <th>应用于</th>
+        <th>取值</th>
+        <th>说明</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><code>aria-controls</code></td>
+        <td><code>role="tab"</code> 的元素</td>
+        <td>对应 tabpanel 的 <code>id</code></td>
+        <td>
+          建立 tab 与其面板之间的语义关联。值为对应面板元素的 <code>id</code>。
+          辅助技术可据此让用户直接跳转到关联面板。
+        </td>
+      </tr>
+    </tbody>
+  </table>
+
+  <h3>2.3 <code>aria-labelledby</code></h3>
+
+  <table class="attr-table">
+    <thead>
+      <tr>
+        <th>属性</th>
+        <th>应用于</th>
+        <th>取值</th>
+        <th>说明</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><code>aria-labelledby</code></td>
+        <td><code>role="tabpanel"</code> 的元素</td>
+        <td>对应 tab 的 <code>id</code></td>
+        <td>
+          反向关联：面板通过引用 tab 的 <code>id</code> 来获取可读标签。
+          与 <code>aria-controls</code> 形成双向关联。
+        </td>
+      </tr>
+    </tbody>
+  </table>
+
+  <h3>2.4 <code>tabindex</code> 管理</h3>
+
+  <table class="attr-table">
+    <thead>
+      <tr>
+        <th>状态</th>
+        <th>tabindex 值</th>
+        <th>说明</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>选中的 tab</td>
+        <td><code>tabindex="0"</code></td>
+        <td>该 tab 位于页面 Tab 序列中，用户按 <kbd>Tab</kbd> 键可聚焦到它。</td>
+      </tr>
+      <tr>
+        <td>未选中的 tab</td>
+        <td><code>tabindex="-1"</code></td>
+        <td>从 Tab 序列中移除。用户只能通过方向键在标签间移动，不会在标签间产生多余的 Tab 停靠点。</td>
+      </tr>
+      <tr>
+        <td>可见的 tabpanel</td>
+        <td><code>tabindex="0"</code></td>
+        <td>使面板可聚焦，用户按 <kbd>Tab</kbd> 键可从 tab 直接跳至面板内容。</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <div class="note">
+    <strong>关键原则（Roving tabindex）：</strong>在 <code>tablist</code> 内部，只有一个 tab 拥有 <code>tabindex="0"</code>，
+    其余均为 <code>tabindex="-1"</code>。当用户通过方向键切换焦点时，被聚焦的 tab 获得 <code>tabindex="0"</code>，
+    原先的变为 <code>tabindex="-1"</code>。这种模式称为 <strong>Roving Tabindex</strong>。
+  </div>
+
+  <!-- ====================================================== -->
+  <h2>3. 属性关联关系图</h2>
+
+  <pre>
+<span class="comment">&lt;!-- 属性关联示意 --&gt;</span>
+
+  ┌─────────────────────────────────────────────────────────┐
+  │  <span class="tag">&lt;div</span> <span class="attr-name">role=</span><span class="attr-value">"tablist"</span><span class="tag">&gt;</span>                                     │
+  │                                                         │
+  │    <span class="tag">&lt;button</span> <span class="attr-name">role=</span><span class="attr-value">"tab"</span>                                  │
+  │            <span class="attr-name">id=</span><span class="attr-value">"tab-1"</span>  ──────────────┐               │
+  │            <span class="attr-name">aria-selected=</span><span class="attr-value">"true"</span>       │               │
+  │            <span class="attr-name">aria-controls=</span><span class="attr-value">"panel-1"</span> ──┼──┐            │
+  │            <span class="attr-name">tabindex=</span><span class="attr-value">"0"</span><span class="tag">&gt;</span>            │  │            │
+  │      Tab 1                           │  │            │
+  │    <span class="tag">&lt;/button&gt;</span>                            │  │            │
+  │                                      │  │            │
+  │  <span class="tag">&lt;/div&gt;</span>                                 │  │            │
+  │                                      │  │            │
+  │  <span class="tag">&lt;div</span> <span class="attr-name">role=</span><span class="attr-value">"tabpanel"</span>                   │  │            │
+  │       <span class="attr-name">id=</span><span class="attr-value">"panel-1"</span>  <span class="comment">&lt;────────────────┼──┘</span>  aria-controls
+  │       <span class="attr-name">aria-labelledby=</span><span class="attr-value">"tab-1"</span> <span class="comment">&lt;───┘</span>      aria-labelledby
+  │       <span class="attr-name">tabindex=</span><span class="attr-value">"0"</span><span class="tag">&gt;</span>                                    │
+  │    面板内容...                                         │
+  │  <span class="tag">&lt;/div&gt;</span>                                                  │
+  └─────────────────────────────────────────────────────────┘
+</pre>
+
+  <!-- ====================================================== -->
+  <h2>4. 键盘导航行为</h2>
+
+  <p>
+    Tab 组件必须支持以下键盘交互，以确保不使用鼠标的用户也能完整操作组件。
+    下表按 <a href="https://www.w3.org/WAI/ARIA/apg/patterns/tabs/" target="_blank">WAI-ARIA Authoring Practices</a> 规范整理。
+  </p>
+
+  <table class="kbd-table">
+    <thead>
+      <tr>
+        <th>按键</th>
+        <th>行为说明</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><kbd>Tab</kbd></td>
+        <td>
+          <strong>进入标签列表：</strong>当焦点从页面其他元素移入时，<kbd>Tab</kbd> 键将焦点定位到
+          <strong>当前选中的</strong>（<code>aria-selected="true"</code>）标签上。<br>
+          <strong>离开标签列表：</strong>焦点从选中的标签移到页面 Tab 序列中的下一个可聚焦元素
+          （通常是对应的 tabpanel）。<br><br>
+          <em>注意：<kbd>Tab</kbd> 键<strong>不会</strong>在标签之间移动焦点。标签间的焦点切换由方向键完成。</em>
+        </td>
+      </tr>
+      <tr>
+        <td><kbd>→</kbd> 右方向键</td>
+        <td>
+          将焦点移至<strong>下一个</strong>标签。如果焦点已在最后一个标签上，循环移至第一个标签。<br>
+          在"自动激活"模式下，焦点移动的同时激活该标签并显示对应面板。
+        </td>
+      </tr>
+      <tr>
+        <td><kbd>←</kbd> 左方向键</td>
+        <td>
+          将焦点移至<strong>上一个</strong>标签。如果焦点已在第一个标签上，循环移至最后一个标签。<br>
+          在"自动激活"模式下，焦点移动的同时激活该标签并显示对应面板。
+        </td>
+      </tr>
+      <tr>
+        <td><kbd>Home</kbd></td>
+        <td>（可选）将焦点移至<strong>第一个</strong>标签并激活。</td>
+      </tr>
+      <tr>
+        <td><kbd>End</kbd></td>
+        <td>（可选）将焦点移至<strong>最后一个</strong>标签并激活。</td>
+      </tr>
+      <tr>
+        <td><kbd>Space</kbd> / <kbd>Enter</kbd></td>
+        <td>
+          在"手动激活"模式下，按下时激活当前聚焦但尚未选中的标签。<br>
+          在"自动激活"模式下无需此操作，因为焦点移动时已自动激活。
+        </td>
+      </tr>
+      <tr>
+        <td><kbd>Shift</kbd> + <kbd>Tab</kbd></td>
+        <td>
+          将焦点反向移出标签列表，移至页面 Tab 序列中的前一个可聚焦元素。
+        </td>
+      </tr>
+    </tbody>
+  </table>
+
+  <h3>4.1 自动激活 vs 手动激活</h3>
+
+  <table class="attr-table">
+    <thead>
+      <tr>
+        <th>模式</th>
+        <th>焦点移动时</th>
+        <th>适用场景</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><strong>自动激活</strong>（推荐）</td>
+        <td>方向键移动焦点的同时<strong>立即激活</strong>该标签并切换面板</td>
+        <td>面板内容加载快速，无网络请求</td>
+      </tr>
+      <tr>
+        <td><strong>手动激活</strong></td>
+        <td>方向键仅移动焦点，需按 <kbd>Enter</kbd> 或 <kbd>Space</kbd> 才激活</td>
+        <td>面板内容需异步加载，或切换成本较高</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <div class="note">
+    <strong>推荐：</strong>WAI-ARIA 建议优先使用<strong>自动激活</strong>模式。
+    本文档下方的示例采用自动激活模式。
+  </div>
+
+  <!-- ====================================================== -->
+  <h2>5. 焦点移动流程图</h2>
+
+  <pre>
+  页面其他元素
+       │
+       │ <span class="comment">按 Tab 键</span>
+       ▼
+  ┌──────────── tablist ─────────────┐
+  │                                  │
+  │  [Tab A]  ◄──<span class="attr-name">→键</span>──►  [Tab B]  ◄──<span class="attr-name">→键</span>──►  [Tab C]  │
+  │     ▲                                          │      │
+  │     └────────────── <span class="attr-name">←键（循环）</span>──────────────────┘      │
+  │                                                        │
+  └───────────────────────┬────────────────────────────────┘
+                          │
+                          │ <span class="comment">按 Tab 键</span>
+                          ▼
+                 ┌──────────────┐
+                 │   tabpanel   │
+                 │  （面板内容） │
+                 └──────────────┘
+                          │
+                          │ <span class="comment">按 Tab 键</span>
+                          ▼
+                    页面其他元素
+</pre>
+
+  <!-- ====================================================== -->
+  <h2>6. 完整代码示例</h2>
+
+  <p>以下为符合无障碍规范的 HTML 结构（展开可查看）：</p>
+
+  <pre>
+<span class="comment">&lt;!-- Tab 列表容器 --&gt;</span>
+<span class="tag">&lt;div</span> <span class="attr-name">role=</span><span class="attr-value">"tablist"</span> <span class="attr-name">aria-label=</span><span class="attr-value">"示例选项卡"</span><span class="tag">&gt;</span>
+
+  <span class="comment">&lt;!-- 选中的标签 --&gt;</span>
+  <span class="tag">&lt;button</span> <span class="attr-name">role=</span><span class="attr-value">"tab"</span>
+          <span class="attr-name">id=</span><span class="attr-value">"tab-1"</span>
+          <span class="attr-name">aria-selected=</span><span class="attr-value">"true"</span>
+          <span class="attr-name">aria-controls=</span><span class="attr-value">"panel-1"</span>
+          <span class="attr-name">tabindex=</span><span class="attr-value">"0"</span><span class="tag">&gt;</span>
+    标签一
+  <span class="tag">&lt;/button&gt;</span>
+
+  <span class="comment">&lt;!-- 未选中的标签 --&gt;</span>
+  <span class="tag">&lt;button</span> <span class="attr-name">role=</span><span class="attr-value">"tab"</span>
+          <span class="attr-name">id=</span><span class="attr-value">"tab-2"</span>
+          <span class="attr-name">aria-selected=</span><span class="attr-value">"false"</span>
+          <span class="attr-name">aria-controls=</span><span class="attr-value">"panel-2"</span>
+          <span class="attr-name">tabindex=</span><span class="attr-value">"-1"</span><span class="tag">&gt;</span>
+    标签二
+  <span class="tag">&lt;/button&gt;</span>
+
+  <span class="tag">&lt;button</span> <span class="attr-name">role=</span><span class="attr-value">"tab"</span>
+          <span class="attr-name">id=</span><span class="attr-value">"tab-3"</span>
+          <span class="attr-name">aria-selected=</span><span class="attr-value">"false"</span>
+          <span class="attr-name">aria-controls=</span><span class="attr-value">"panel-3"</span>
+          <span class="attr-name">tabindex=</span><span class="attr-value">"-1"</span><span class="tag">&gt;</span>
+    标签三
+  <span class="tag">&lt;/button&gt;</span>
+
+<span class="tag">&lt;/div&gt;</span>
+
+<span class="comment">&lt;!-- 选中的面板（可见） --&gt;</span>
+<span class="tag">&lt;div</span> <span class="attr-name">role=</span><span class="attr-value">"tabpanel"</span>
+     <span class="attr-name">id=</span><span class="attr-value">"panel-1"</span>
+     <span class="attr-name">aria-labelledby=</span><span class="attr-value">"tab-1"</span>
+     <span class="attr-name">tabindex=</span><span class="attr-value">"0"</span><span class="tag">&gt;</span>
+  面板一的内容
+<span class="tag">&lt;/div&gt;</span>
+
+<span class="comment">&lt;!-- 未选中的面板（隐藏） --&gt;</span>
+<span class="tag">&lt;div</span> <span class="attr-name">role=</span><span class="attr-value">"tabpanel"</span>
+     <span class="attr-name">id=</span><span class="attr-value">"panel-2"</span>
+     <span class="attr-name">aria-labelledby=</span><span class="attr-value">"tab-2"</span>
+     <span class="attr-name">tabindex=</span><span class="attr-value">"0"</span>
+     <span class="attr-name">hidden</span><span class="tag">&gt;</span>
+  面板二的内容
+<span class="tag">&lt;/div&gt;</span>
+
+<span class="tag">&lt;div</span> <span class="attr-name">role=</span><span class="attr-value">"tabpanel"</span>
+     <span class="attr-name">id=</span><span class="attr-value">"panel-3"</span>
+     <span class="attr-name">aria-labelledby=</span><span class="attr-value">"tab-3"</span>
+     <span class="attr-name">tabindex=</span><span class="attr-value">"0"</span>
+     <span class="attr-name">hidden</span><span class="tag">&gt;</span>
+  面板三的内容
+<span class="tag">&lt;/div&gt;</span>
+</pre>
+
+  <!-- ====================================================== -->
+  <h2>7. 可交互示例</h2>
+
+  <p>以下是一个完整可运行的 Tab 组件，支持键盘导航。请使用 <kbd>Tab</kbd> 键聚焦，然后用 <kbd>←</kbd> <kbd>→</kbd> 方向键切换标签：</p>
+
+  <div class="demo-section">
+    <h3>实时示例（自动激活模式）</h3>
+
+    <div class="tabs-container">
+      <!-- tablist -->
+      <div role="tablist" aria-label="编程语言介绍" class="tab-list">
+        <button role="tab"
+                id="demo-tab-1"
+                aria-selected="true"
+                aria-controls="demo-panel-1"
+                tabindex="0">
+          HTML
+        </button>
+        <button role="tab"
+                id="demo-tab-2"
+                aria-selected="false"
+                aria-controls="demo-panel-2"
+                tabindex="-1">
+          CSS
+        </button>
+        <button role="tab"
+                id="demo-tab-3"
+                aria-selected="false"
+                aria-controls="demo-panel-3"
+                tabindex="-1">
+          JavaScript
+        </button>
+      </div>
+
+      <!-- tabpanels -->
+      <div role="tabpanel"
+           id="demo-panel-1"
+           aria-labelledby="demo-tab-1"
+           tabindex="0"
+           class="tab-panel">
+        <p><strong>HTML（HyperText Markup Language）</strong></p>
+        <p>HTML 是构建网页内容的标准标记语言。它通过标签（如 <code>&lt;div&gt;</code>、<code>&lt;p&gt;</code>、<code>&lt;button&gt;</code>）定义页面结构，
+          配合 ARIA 属性可以显著提升网页的无障碍访问性。</p>
+      </div>
+
+      <div role="tabpanel"
+           id="demo-panel-2"
+           aria-labelledby="demo-tab-2"
+           tabindex="0"
+           class="tab-panel"
+           hidden>
+        <p><strong>CSS（Cascading Style Sheets）</strong></p>
+        <p>CSS 用于控制网页的视觉呈现。在无障碍设计中，CSS 负责提供清晰的焦点指示器（<code>:focus</code>）、
+          足够的颜色对比度，以及响应式布局以适应不同设备和缩放级别。</p>
+      </div>
+
+      <div role="tabpanel"
+           id="demo-panel-3"
+           aria-labelledby="demo-tab-3"
+           tabindex="0"
+           class="tab-panel"
+           hidden>
+        <p><strong>JavaScript</strong></p>
+        <p>JavaScript 负责 Tab 组件的交互逻辑，包括：管理 <code>aria-selected</code> 状态、
+          切换面板的 <code>hidden</code> 属性、维护 <code>tabindex</code> 漫游焦点，以及监听键盘事件实现方向键导航。</p>
+      </div>
+    </div>
+
+    <p style="margin-top:1rem; font-size:0.88rem; color:#666;">
+      提示：试试按 <kbd>Tab</kbd> 聚焦到标签，再按 <kbd>→</kbd> <kbd>←</kbd> 切换，按 <kbd>Home</kbd> / <kbd>End</kbd> 跳到首尾。
+    </p>
+  </div>
+
+  <!-- ====================================================== -->
+  <h2>8. 常见错误与最佳实践</h2>
+
+  <h3>8.1 常见错误</h3>
+  <ol>
+    <li><strong>所有 tab 都设置 <code>tabindex="0"</code></strong> — 导致用户按 <kbd>Tab</kbd> 键需要遍历所有标签才能到达面板内容，体验极差。</li>
+    <li><strong>省略 <code>aria-selected="false"</code></strong> — 屏幕阅读器无法判断标签的选中状态。</li>
+    <li><strong>使用 <code>display: none</code> 但忘记设置 <code>hidden</code> 属性</strong> — 部分辅助技术仍能访问到隐藏面板的内容。应同时使用 <code>hidden</code> 属性。</li>
+    <li><strong>缺少 <code>aria-label</code> 或 <code>aria-labelledby</code></strong> — tablist 没有可访问名称，屏幕阅读器用户无法理解该组标签的用途。</li>
+    <li><strong>方向键未实现循环导航</strong> — 在最后一个标签按 <kbd>→</kbd> 应回到第一个，反之亦然。</li>
+    <li><strong>焦点指示器被 CSS 移除</strong> — 切勿使用 <code>outline: none</code> 移除焦点样式，而应提供自定义的高可见度焦点样式。</li>
+  </ol>
+
+  <h3>8.2 最佳实践清单</h3>
+  <ul>
+    <li>为 <code>tablist</code> 添加 <code>aria-label</code> 说明其用途。</li>
+    <li>确保 <code>aria-controls</code> ↔ <code>aria-labelledby</code> 的双向关联正确无误。</li>
+    <li>使用 Roving Tabindex 模式管理焦点。</li>
+    <li>焦点指示器的颜色对比度至少达到 3:1（WCAG 2.1 AA）。</li>
+    <li>Tab 组件在页面的 Tab 序列中只产生<strong>一个</strong>停靠点。</li>
+    <li>使用 <code>hidden</code> 属性（而非纯 CSS）隐藏非活动面板。</li>
+    <li>方向键导航支持首尾循环。</li>
+    <li>优先选择自动激活模式，减少用户操作步骤。</li>
+  </ul>
+
+  <!-- ====================================================== -->
+  <h2>9. 屏幕阅读器播报示例</h2>
+
+  <p>当用户使用屏幕阅读器与本示例交互时，预期播报内容如下：</p>
+
+  <table class="attr-table">
+    <thead>
+      <tr>
+        <th>操作</th>
+        <th>预期播报（以 VoiceOver 为例）</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><kbd>Tab</kbd> 聚焦到标签列表</td>
+        <td>"HTML，已选定，选项卡，三个选项卡中的第 1 个，编程语言介绍，选项卡列表"</td>
+      </tr>
+      <tr>
+        <td>按 <kbd>→</kbd> 移至第二个标签</td>
+        <td>"CSS，已选定，选项卡，三个选项卡中的第 2 个"</td>
+      </tr>
+      <tr>
+        <td><kbd>Tab</kbd> 移至面板</td>
+        <td>"CSS（Cascading Style Sheets）..."，开始朗读面板内容</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <hr>
+
+  <h2>10. 参考资料</h2>
+  <ul>
+    <li><a href="https://www.w3.org/WAI/ARIA/apg/patterns/tabs/" target="_blank">WAI-ARIA Authoring Practices — Tabs Pattern</a></li>
+    <li><a href="https://www.w3.org/TR/wai-aria-1.2/#tab" target="_blank">WAI-ARIA 1.2 — tab role 规范</a></li>
+    <li><a href="https://developer.mozilla.org/zh-CN/docs/Web/Accessibility/ARIA/Roles/tab_role" target="_blank">MDN — ARIA: tab role</a></li>
+    <li><a href="https://www.w3.org/TR/WCAG21/" target="_blank">WCAG 2.1 指南</a></li>
+  </ul>
+
+  <!-- ====================================================== -->
+  <!-- JavaScript：Tab 组件交互逻辑 -->
+  <script>
+    (function () {
+      const tablist = document.querySelector('[role="tablist"]');
+      const tabs = Array.from(tablist.querySelectorAll('[role="tab"]'));
+      const panels = tabs.map(tab =>
+        document.getElementById(tab.getAttribute('aria-controls'))
+      );
+
+      /**
+       * 激活指定的 tab：
+       * 1. 重置所有 tab 的 aria-selected 和 tabindex
+       * 2. 隐藏所有面板
+       * 3. 设置目标 tab 的 aria-selected="true" 和 tabindex="0"
+       * 4. 显示目标面板
+       * 5. 聚焦目标 tab
+       */
+      function activateTab(targetTab) {
+        // 重置所有标签
+        tabs.forEach(function (tab, index) {
+          tab.setAttribute('aria-selected', 'false');
+          tab.setAttribute('tabindex', '-1');
+          panels[index].setAttribute('hidden', '');
+        });
+
+        // 激活目标标签
+        targetTab.setAttribute('aria-selected', 'true');
+        targetTab.setAttribute('tabindex', '0');
+        targetTab.focus();
+
+        // 显示对应面板
+        var panelId = targetTab.getAttribute('aria-controls');
+        document.getElementById(panelId).removeAttribute('hidden');
+      }
+
+      // 为每个 tab 绑定键盘事件
+      tabs.forEach(function (tab, index) {
+        tab.addEventListener('keydown', function (e) {
+          var targetIndex;
+
+          switch (e.key) {
+            // 右方向键 → 下一个标签（循环）
+            case 'ArrowRight':
+              targetIndex = (index + 1) % tabs.length;
+              activateTab(tabs[targetIndex]);
+              e.preventDefault();
+              break;
+
+            // 左方向键 ← 上一个标签（循环）
+            case 'ArrowLeft':
+              targetIndex = (index - 1 + tabs.length) % tabs.length;
+              activateTab(tabs[targetIndex]);
+              e.preventDefault();
+              break;
+
+            // Home 键 → 第一个标签
+            case 'Home':
+              activateTab(tabs[0]);
+              e.preventDefault();
+              break;
+
+            // End 键 → 最后一个标签
+            case 'End':
+              activateTab(tabs[tabs.length - 1]);
+              e.preventDefault();
+              break;
+          }
+        });
+
+        // 点击标签也激活（鼠标用户）
+        tab.addEventListener('click', function () {
+          activateTab(tab);
+        });
+      });
+    })();
+  </script>
+
+</body>
+</html>
